@@ -1,0 +1,17 @@
+(a) Ellipse, periodic trapezoid in phi
+  L: N=8: 4.4e-03  N=16: 1.8e-05  N=32: 9.4e-10  N=64: 0.0e+00  N=128: 0.0e+00
+  A: N=8: 0.0e+00  N=16: 0.0e+00  N=32: 0.0e+00  N=64: 0.0e+00  N=128: 0.0e+00
+  perimeter rate: err ~ exp(-0.64 N)  (fitted before rounding level)
+  sanity (Readme §3): perimeter error 4e-3 (N=8), 2e-5 (16), 9e-10 (32), rounding at 64
+  area: x y' - y x' = ab is constant in phi, so the trapezoid rule is exact for every N
+
+(b) NACA 0012, periodic trapezoid in phi (cosine spacing)
+  L: measured slope  -2.00   (corner → expected -2)
+  A: measured slope  -2.00   (corner → expected -2)
+
+(c) NACA 0012 split at the corners (0.0, 3.141592653589793)
+  trapezoid L: slope  -2.00  (pieces not periodic → Euler–Maclaurin h^2 term returns)
+  trapezoid A: slope  -2.00  (pieces not periodic → Euler–Maclaurin h^2 term returns)
+  gauss     L: rate exp(-0.39 N), error < 1e-13 from N = 68
+  gauss     A: rate exp(-1.18 N), error < 1e-13 from N = 28
+saved figures/Figure_E10.pdf

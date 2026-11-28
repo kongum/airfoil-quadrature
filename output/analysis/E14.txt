@@ -1,0 +1,32 @@
+
+NACA 0012     value with trusted significant digits [digits]
+quantity                      (a) split Gauss       (b) polygon n=80      (c) Monte Carlo 1e5   Readme §3
+area                            0.081706 [14]             0.0817 [3]                0.082 [2]   0.081706
+perimeter                 2.039548931156 [14]              2.039 [4]                        —   2.03955
+centroid x̄             0.41788852715835 [14]              0.418 [3]                 0.42 [2]   0.41789
+centroid ȳ                         0 (±3e-18)             0 (±4e-18)               0 (±8e-05)   0
+I_x (chord line)     6.7770238707622e-05 [14]            6.8e-05 [2]              6.8e-05 [2]   6.777e-05
+I_y (centroid)        0.0044418998429911 [14]            0.00444 [3]                0.004 [1]   0.0044419
+  error estimates: A: a 8e-17 b 2e-05 c 2e-04, L: a 2e-15 b 7e-05 c nan, xbar: a 4e-16 b 4e-05 c 6e-04, ybar: a 3e-18 b 4e-18 c 8e-05, Ix: a 7e-20 b 5e-08 c 3e-07, Iyc: a 4e-18 b 2e-06 c 3e-05
+
+NACA 2412     value with trusted significant digits [digits]
+quantity                      (a) split Gauss       (b) polygon n=80      (c) Monte Carlo 1e5   Readme §3
+area                   0.081777445167666 [14]             0.0818 [3]                0.082 [2]   0.081777
+perimeter                2.0416786984434 [14]              2.042 [4]                        —   2.04168
+centroid x̄             0.41775979437049 [14]              0.418 [3]                 0.42 [2]   0.41776
+centroid ȳ             0.015629117035192 [14]             0.0156 [3]                 0.02 [1]   0.01563
+I_x (chord line)      8.956108667726e-05 [14]            8.9e-05 [2]                9e-05 [1]   
+I_y (centroid)        0.0044495364532893 [14]            0.00445 [3]               0.0045 [2]   
+  error estimates: A: a 8e-17 b 2e-05 c 2e-04, L: a 2e-15 b 7e-05 c nan, xbar: a 4e-16 b 4e-05 c 9e-04, ybar: a 2e-17 b 3e-06 c 1e-04, Ix: a 9e-20 b 6e-08 c 5e-07, Iyc: a 4e-18 b 2e-06 c 2e-05
+
+Why these digits
+  (a) Gauss on each smooth piece converges spectrally: N = 64 and 48 per piece agree to rounding,
+      so (a) is trusted to ~14-15 digits; it is also the reference for (b). For NACA 0012 it reproduces
+      every Readme §3 value to the digits given there.
+  (b) The polygon is the trapezoid rule on the boundary in theta: O(n^-2) with the corner (E10, E11),
+      about 3-4 digits at n = 80 (2 for I_x, whose relative error is largest: y^3 weights the thin tail).
+  (c) Monte Carlo error ~ N^-1/2 (eq. (12)): with N = 1e5 only 1-2 digits (relative error
+      ~ 2e-3 for A); ȳ (≈ 0.016 for 2412, 0 for 0012) has a small absolute but large relative error. No perimeter: hit-or-miss
+      measures area only.
+
+saved figures/Table_E14.tex

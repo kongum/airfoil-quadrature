@@ -1,0 +1,21 @@
+M = 200 realisations, seed 20261127, uniform spacing
+
+   n   sigma sigma/h |    A shift     A std  pred std | L_poly bias pred bias L_poly std | L_spl bias L_spl std
+---------------------------------------------------------------------------------------------------------------
+  80   1e-04    0.01 |    5.9e-07   1.6e-05   1.6e-05 |    1.19e-04  1.25e-04    5.6e-05 |   1.55e-04   1.1e-04
+  80   1e-03    0.08 |    1.4e-05   1.6e-04   1.6e-04 |    1.20e-02  1.25e-02    1.7e-03 |   1.51e-02   2.3e-03
+  80   1e-02    0.79 |    1.1e-04   1.5e-03   1.6e-03 |    8.35e-01  1.25e+00    9.3e-02 |   9.24e-01   1.0e-01
+ 320   1e-04    0.03 |    5.8e-07   8.2e-06   7.9e-06 |    1.97e-03  2.04e-03    1.4e-04 |   2.45e-03   1.9e-04
+ 320   1e-03    0.32 |    1.8e-07   8.4e-05   7.9e-05 |    1.76e-01  2.04e-01    1.1e-02 |   2.06e-01   1.3e-02
+ 320   1e-02    3.19 |    2.4e-05   8.6e-04   7.9e-04 |    5.65e+00  2.04e+01    2.3e-01 |   5.98e+00   2.4e-01
+
+  noise-free values: n=80  A err -1.1e-04, L_poly err -1.9e-03, L_spline err -7.0e-04
+                     n=320 A err -1.3e-05, L_poly err -3.3e-04, L_spline err -6.4e-06
+  A shift    : mean(A) - A(noise-free polygon); consistent with 0 when |shift| < 3 std / sqrt(M)
+               (the discretisation error of the polygon itself is listed above, separately)
+  pred std   : sigma sqrt(sum c_i^2) (exact for the shoelace); Readme's sigma sqrt(h(b-a)) per surface gives
+               1.59e-04 (n=80, sigma=1e-3) — the same thing to leading order
+  pred bias  : 2 (b-a) sigma^2 / h^2, valid for sigma << h; for sigma/h ~ 1 the bias grows only like sigma/h
+  L_spl      : spline arc length of the same noisy points — interpolation follows the noise, bias is not removed
+saved figures/Table_E12.tex
+saved figures/Figure_E12.pdf

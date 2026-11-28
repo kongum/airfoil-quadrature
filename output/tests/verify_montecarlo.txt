@@ -1,0 +1,31 @@
+1. Unit square (CCW)
+  random points vs 0<x<1, 0<y<1                 20000 points   mismatches 0   OK
+
+2. Non-convex polygon
+  L-shape vs exact rule                         30000 points   mismatches 0   OK
+
+3. Hit-or-miss on the unit square (exact area 1, box [-0.5, 1.5]^2)
+  exact area 1,  A_box 4.0,  p = A / A_box = 0.250
+        N   RMS (M=200)   eq. (12)  ratio  coverage
+     1000     5.856e-02  5.477e-02   1.07     0.930
+     4000     2.879e-02  2.739e-02   1.05     0.945
+    16000     1.460e-02  1.369e-02   1.07     0.955
+    64000     6.584e-03  6.847e-03   0.96     0.950
+
+4. Hit-or-miss on the NACA 2412 polygon (100 points per surface, tight box)
+  exact polygon area 0.08176363,  A_box 0.121574,  p = A / A_box = 0.673
+        N   RMS (M=200)   eq. (12)  ratio  coverage
+     1000     1.737e-03  1.804e-03   0.96     0.975
+     4000     8.994e-04  9.021e-04   1.00     0.955
+    16000     4.634e-04  4.510e-04   1.03     0.950
+    64000     2.358e-04  2.255e-04   1.05     0.925
+  RMS slope -0.480  (predicted -0.5);  RMS / eq. (12) should be ≈ 1
+  coverage should lie in 0.95 ± 0.030 (binomial 95 % band for M = 200)
+  reproducibility: same seed True,  different seed differs True
+
+5. Stratified hit-or-miss, K = 100 cells (10 x 10), tight box
+        N  RMS plain  RMS strat.  coverage
+     1000  1.737e-03   8.167e-04     0.940
+     4000  8.994e-04   3.918e-04     0.965
+    16000  4.634e-04   1.813e-04     0.975
+    64000  2.358e-04   1.001e-04     0.950

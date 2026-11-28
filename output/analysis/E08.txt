@@ -1,0 +1,37 @@
+(a) variable x
+  method      measured  predicted
+  trapezoid      -1.50       -1.5
+  Simpson        -1.50       -1.5
+  Romberg        -1.50       -1.5
+  Gauss          -2.96       -3.0
+  sanity (Readme §3): trapezoid error n=16 1.2e-03, n=512 6.4e-06
+
+(b) after x = s²
+  method      measured  predicted
+  trapezoid      -2.00       -2.0
+  Simpson        -4.01       -4.0
+  Romberg            —      exact   error < 1e-14 from N = 17
+  Gauss              —      exact   error < 1e-14 from N = 5
+  sanity (Readme §3): trapezoid error n=16 3.8e-04, n=512 3.7e-07
+
+(c) Romberg tableau in x: |R[i,j] - A|   (rows = levels, cols = extrapolation order)
+[[8.2e-02     nan     nan     nan     nan     nan     nan     nan     nan     nan]
+ [2.9e-02 1.1e-02     nan     nan     nan     nan     nan     nan     nan     nan]
+ [1.0e-02 3.7e-03 3.2e-03     nan     nan     nan     nan     nan     nan     nan]
+ [3.5e-03 1.3e-03 1.1e-03 1.1e-03     nan     nan     nan     nan     nan     nan]
+ [1.2e-03 4.5e-04 4.0e-04 3.9e-04 3.8e-04     nan     nan     nan     nan     nan]
+ [4.2e-04 1.6e-04 1.4e-04 1.4e-04 1.4e-04 1.4e-04     nan     nan     nan     nan]
+ [1.5e-04 5.6e-05 5.0e-05 4.8e-05 4.8e-05 4.8e-05 4.8e-05     nan     nan     nan]
+ [5.2e-05 2.0e-05 1.8e-05 1.7e-05 1.7e-05 1.7e-05 1.7e-05 1.7e-05     nan     nan]
+ [1.8e-05 7.1e-06 6.2e-06 6.0e-06 6.0e-06 6.0e-06 6.0e-06 6.0e-06 6.0e-06     nan]
+ [6.4e-06 2.5e-06 2.2e-06 2.1e-06 2.1e-06 2.1e-06 2.1e-06 2.1e-06 2.1e-06 2.1e-06]]
+
+    error ratio between successive rows, E[i-1, j] / E[i, j]
+    expected if the expansion were in h^2, h^4, ...:  4, 16, 64, ...;   with h^1.5:  2^1.5 = 2.83
+    column 1: last ratios [2.84 2.84 2.84]   (ideal   4)
+    column 2: last ratios [2.83 2.83 2.83]   (ideal  16)
+    column 3: last ratios [2.83 2.83 2.83]   (ideal  64)
+    column 4: last ratios [2.83 2.83 2.83]   (ideal 256)
+
+    last row: trapezoid error 6.44e-06, Romberg diagonal 2.11e-06  -> extrapolation gains only a factor 3.1
+saved figures/Figure_E08.pdf

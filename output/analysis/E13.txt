@@ -1,0 +1,57 @@
+NACA 2412: polygon (100 points/surface, cosine) area 0.08176363
+           true area (closed form, split Gauss)      0.08177745   (Readme §3: 0.081777)
+           polygon - true = -1.4e-05  (below the MC error at every N used here)
+
+Monte Carlo, M = 50 repetitions, seed 20261127
+variant                                N       RMS  coverage
+tight box                            100  6.02e-03      0.92
+tight box                            300  2.94e-03      0.98
+tight box                           1000  2.06e-03      0.92
+tight box                           3000  1.08e-03      0.94
+tight box                          10000  7.32e-04      0.84
+tight box                          30000  3.59e-04      0.96
+tight box                         100000  1.69e-04      0.98
+tight box                         300000  1.09e-04      0.92
+tight box                        1000000  5.72e-05      0.96
+                               slope -0.501  (predicted -0.5)
+
+loose box [0,1]×[-0.5,0.5]           100  2.64e-02      0.94
+loose box [0,1]×[-0.5,0.5]           300  1.59e-02      0.92
+loose box [0,1]×[-0.5,0.5]          1000  9.07e-03      0.94
+loose box [0,1]×[-0.5,0.5]          3000  4.43e-03      0.96
+loose box [0,1]×[-0.5,0.5]         10000  3.11e-03      0.94
+loose box [0,1]×[-0.5,0.5]         30000  1.61e-03      0.96
+loose box [0,1]×[-0.5,0.5]        100000  8.07e-04      0.94
+loose box [0,1]×[-0.5,0.5]        300000  4.60e-04      0.96
+loose box [0,1]×[-0.5,0.5]       1000000  2.67e-04      0.96
+                               slope -0.504  (predicted -0.5)
+
+stratified, K = 100, tight box       300  1.58e-03      0.94
+stratified, K = 100, tight box      1000  9.26e-04      0.92
+stratified, K = 100, tight box      3000  4.12e-04      1.00
+stratified, K = 100, tight box     10000  2.99e-04      0.92
+stratified, K = 100, tight box     30000  1.24e-04      1.00
+stratified, K = 100, tight box    100000  7.21e-05      1.00
+stratified, K = 100, tight box    300000  5.10e-05      0.96
+stratified, K = 100, tight box   1000000  2.17e-05      0.98
+                               slope -0.522  (predicted -0.5)
+
+Variance reduction (factor by which the variance drops, mean over N)
+  loose box -> tight box :   20.5   (eq. (12): 23.1)
+  tight box -> stratified:    5.8
+
+Evaluations needed to reach a target error
+  target  MC (tight box)        trapezoid in x (E8a)  Simpson after x = s² (E8b)    Gauss after x = s² (E8b)
+   1e-02         3.6e+01                           5                           5                           2
+   1e-03         3.6e+03                          33                           5                           3
+   1e-04         3.6e+05                         129                           9                           4
+   1e-05         3.6e+07                         513                          17                           5
+   1e-06         3.6e+09                        2049                          33                           5
+
+  Monte Carlo is not competitive for this smooth, simple outline at any accuracy shown: already at 1e-2 the
+  singular trapezoid rule needs fewer evaluations, and the gap widens because MC costs ~eps^-2 while the
+  trapezoid rule in x costs ~eps^-2/3 (error N^-1.5) and the substituted rules far less.
+  It would win for a region that is a union of many irregular pieces: deterministic rules then need
+  a parametrisation of every boundary piece and lose their order at every corner and junction,
+  while hit-or-miss needs only an inside/outside test and keeps N^-1/2 regardless of the geometry.
+saved figures/Figure_E13.pdf

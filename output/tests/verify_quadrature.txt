@@ -1,0 +1,21 @@
+∫_0^1 e^x dx
+  trapezoid n=100              1.718296147450417   err 1.43e-05   evals 101
+  simpson n=10                 1.718282781924823   err 9.53e-07   evals 11
+  romberg 6 levels             1.718281828459045   err 2.22e-16   evals 33
+  adaptive simpson tol=1e-12   1.718281828459184   err 1.39e-13   evals 513
+  gauss-legendre n=5           1.718281828458391   err 6.54e-13   evals 5
+  trapezoid_data cosine 21     1.718859282125553   err 5.77e-04   evals 21
+  simpson_data cosine 21       1.718281552152629   err 2.76e-07   evals 21
+  spline_quadrature 21         1.718281764274420   err 6.42e-08   evals 21
+
+Gauss–Legendre nodes vs published table (Abramowitz & Stegun 25.4)
+  n=2  max|node - table| 0.0e+00   max|weight - table| 2.2e-16   symmetry 0.0e+00   sum(w) - 2 4.4e-16
+  n=3  max|node - table| 0.0e+00   max|weight - table| 3.3e-16   symmetry 0.0e+00   sum(w) - 2 -4.4e-16
+  n=4  max|node - table| 0.0e+00   max|weight - table| 5.6e-17   symmetry 0.0e+00   sum(w) - 2 -4.4e-16
+  n=5  max|node - table| 0.0e+00   max|weight - table| 1.1e-16   symmetry 0.0e+00   sum(w) - 2 0.0e+00
+
+Gauss–Legendre exactness: ∫_0^1 x^d dx = 1/(d+1)
+  n= 2  degree  3: err 5.6e-17   degree  4: err 5.6e-03
+  n= 3  degree  5: err 5.6e-17   degree  6: err 3.6e-04
+  n= 5  degree  9: err 8.3e-17   degree 10: err 1.4e-06
+  n=10  degree 19: err 2.1e-17   degree 20: err 1.4e-12

@@ -1,0 +1,29 @@
+1. NACA functions yt, yc, upper, lower
+ NACA 0012  (m = 0.0, p = 0.0, t = 0.12)
+  yt(0) = 0, yt(1) = 0 (closed trailing edge)          max err 1.7e-17   OK
+  max thickness 2 max(yt) = t                          max err 1.4e-05   OK
+  yc = 0                                               max err 0.0e+00   OK
+  midpoint of upper / lower = (x, yc)                  max err 0.0e+00   OK
+  distance upper - lower = 2 yt                        max err 6.7e-17   OK
+ NACA 2412  (m = 0.02, p = 0.4, t = 0.12)
+  yt(0) = 0, yt(1) = 0 (closed trailing edge)          max err 1.7e-17   OK
+  max thickness 2 max(yt) = t                          max err 1.4e-05   OK
+  yc(0) = 0, yc(1) = 0, yc(p) = m                      max err 0.0e+00   OK
+  midpoint of upper / lower = (x, yc)                  max err 3.5e-18   OK
+  distance upper - lower = 2 yt                        max err 6.7e-17   OK
+
+2. Point samples: n points per surface, CCW closed polygon
+ NACA 0012, uniform:  40 vertices (2n - 2 = 40),  signed area +0.080849  CCW OK
+  vertices = lower(x) then upper(x) reversed           max err 0.0e+00   OK
+ NACA 0012, cosine:  40 vertices (2n - 2 = 40),  signed area +0.081371  CCW OK
+  vertices = lower(x) then upper(x) reversed           max err 0.0e+00   OK
+ NACA 2412, uniform:  40 vertices (2n - 2 = 40),  signed area +0.080916  CCW OK
+  vertices = lower(x) then upper(x) reversed           max err 0.0e+00   OK
+ NACA 2412, cosine:  40 vertices (2n - 2 = 40),  signed area +0.081439  CCW OK
+  vertices = lower(x) then upper(x) reversed           max err 0.0e+00   OK
+
+3. Ellipse (a = 1, b = 1/2)
+  point(phi) on (x/a)^2 + (y/b)^2 = 1                  max err 2.2e-16   OK
+  polygon(64): 64 vertices,  signed area +1.568274  CCW OK
+
+4. Plot saved: figures/Figure_E04.pdf

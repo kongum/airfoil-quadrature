@@ -1,0 +1,27 @@
+                                n=10      n=20      n=40      n=80     n=160     n=320     slope
+-- uniform spacing
+  A shoelace                 2.9e-03   9.3e-04   3.1e-04   1.1e-04   3.7e-05   1.3e-05     -1.52
+  A Simpson on data          1.1e-03   3.5e-04   1.2e-04   4.1e-05   1.4e-05   5.1e-06     -1.52
+  A spline (natural)         1.5e-03   4.9e-04   1.6e-04   5.7e-05   2.0e-05   7.0e-06     -1.52
+  A spline (not-a-knot)      1.1e-03   3.6e-04   1.2e-04   4.2e-05   1.5e-05   5.2e-06     -1.52
+  L polygon length           1.2e-02   7.2e-03   3.9e-03   1.9e-03   8.1e-04   3.3e-04     -1.19
+  L spline arc length        9.5e-03   5.1e-03   2.2e-03   7.0e-04   1.3e-04   6.4e-06     -2.77
+-- cosine spacing
+  A shoelace                 1.6e-03   3.7e-04   8.8e-05   2.2e-05   5.3e-06   1.3e-06     -2.02
+  A Simpson on data          7.4e-04   9.4e-05   1.2e-05   1.4e-06   1.8e-07   2.2e-08     -3.01
+  A spline (natural)         3.7e-05   4.7e-06   6.2e-07   7.9e-08   1.0e-08   1.3e-09     -2.98
+  A spline (not-a-knot)      1.4e-05   2.4e-06   3.5e-07   4.7e-08   6.1e-09   7.7e-10     -2.94
+  L polygon length           5.1e-03   1.3e-03   3.0e-04   7.4e-05   1.8e-05   4.5e-06     -2.02
+  L spline arc length        2.8e-03   2.8e-04   4.4e-06   8.1e-07   2.9e-08   8.1e-10     -4.21
+  A Simpson in theta         8.7e-05   6.5e-06   4.0e-07   2.4e-08   1.5e-09   9.1e-11     -4.03
+
+Expected:
+  uniform : the sqrt(x) nose limits every area rule to n^-1.5 (eq. (10)). Polygon length also tends
+            to n^-1.5, but slowly (pre-asymptotic slope ~ -1.2 at n <= 320; -1.42 at n ~ 2500).
+  cosine  : x = (1 - cos theta)/2 clusters points at the nose like x ~ theta^2.
+            shoelace / polygon length = trapezoid on the boundary in theta → n^-2.
+            Simpson / spline in x: still interpolate sqrt(x) in x; the first panel [0, x_2], x_2 ~ h^2,
+            has error ~ x_2^1.5 = h^3 → n^-3, not n^-4.
+            Simpson in theta (same data, integrand times x'(theta) = sin(theta)/2) is smooth → n^-4.
+            Spline arc length (parametrised by chord length, smooth in theta) → about n^-4.
+saved figures/Figure_E11.pdf
