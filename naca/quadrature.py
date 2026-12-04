@@ -78,22 +78,38 @@ def trapezoid_data(xi, fi):  # xi (array-like), fi (array-like) -> float
     return float(np.sum(np.diff(xi) * (fi[:-1] + fi[1:]) / 2))
 
 
-def simpson_data(xi, fi):  # xi (array-like, odd length), fi (array-like) -> float
-    """Composite Simpson on (possibly non-uniform) data; needs an odd number of points.
+def simpson_data(xi, fi):  # xi (array-like, any spacing, length >= 3), fi (array-like) -> float
+    """Composite Simpson on data with arbitrary (non-uniform) spacing and any number of points >= 3.
 
     Each panel [x0, x2] uses the 3-point rule exact for quadratics with
     h0 = x1 - x0, h1 = x2 - x1 (reduces to h/3 (f0 + 4 f1 + f2) when h0 = h1).
+    Even number of points (odd number of intervals): Simpson on the first n - 1 points, and the
+    last interval [x_{n-2}, x_{n-1}] gets the exact integral of the quadratic through the last
+    three points (local error O(h^4), so the global order is kept).
     """
 
     xi, fi = _check_table(xi, fi)
-    if xi.size % 2 == 0:
-        raise ValueError("Simpson needs an even number of intervals (odd number of points)")
-    h0 = xi[1:-1:2] - xi[0:-2:2]
-    h1 = xi[2::2] - xi[1:-1:2]
-    f0, f1, f2 = fi[0:-2:2], fi[1:-1:2], fi[2::2]
-    H = h0 + h1
+    if xi.size < 3:
+        raise ValueError("Simpson needs at least 3 points")
+    if np.any(np.diff(xi) == 0):
+        raise ValueError("xi must not contain repeated nodes")
 
-    return float(np.sum(H / 6 * ((2 - h1 / h0) * f0 + H * H / (h0 * h1) * f1 + (2 - h0 / h1) * f2)))
+    m = xi.size if xi.size % 2 == 1 else xi.size - 1
+    ## m : Simpson 패널에 쓰는 점 개수 (홀수)
+    h0 = xi[1:m-1:2] - xi[0:m-2:2]
+    h1 = xi[2:m:2] - xi[1:m-1:2]
+    f0, f1, f2 = fi[0:m-2:2], fi[1:m-1:2], fi[2:m:2]
+    H = h0 + h1
+    total = np.sum(H / 6 * ((2 - h1 / h0) * f0 + H * H / (h0 * h1) * f1 + (2 - h0 / h1) * f2))
+
+    if m < xi.size:
+        h0, h1 = xi[-2] - xi[-3], xi[-1] - xi[-2]
+        ## 마지막 구간 [x_{n-2}, x_{n-1}] : 마지막 세 점을 지나는 2차식의 정확한 적분
+        total += (h1 * (2 * h1 + 3 * h0) / (6 * (h0 + h1)) * fi[-1]
+                  + h1 * (h1 + 3 * h0) / (6 * h0) * fi[-2]
+                  - h1 ** 3 / (6 * h0 * (h0 + h1)) * fi[-3])
+
+    return float(total)
 
 
 # --------------------------------------------------------------------------

@@ -1,27 +1,27 @@
-                                n=10      n=20      n=40      n=80     n=160     n=320     slope
+                                n=10      n=20      n=40      n=80     n=160     n=320     n=640    n=1280    n=2560    n=5120   n=10240   n=20480   n=40960   n=81920     slope
 -- uniform spacing
-  A shoelace                 2.9e-03   9.3e-04   3.1e-04   1.1e-04   3.7e-05   1.3e-05     -1.52
-  A Simpson on data          1.1e-03   3.5e-04   1.2e-04   4.1e-05   1.4e-05   5.1e-06     -1.52
-  A spline (natural)         1.5e-03   4.9e-04   1.6e-04   5.7e-05   2.0e-05   7.0e-06     -1.52
-  A spline (not-a-knot)      1.1e-03   3.6e-04   1.2e-04   4.2e-05   1.5e-05   5.2e-06     -1.52
-  L polygon length           1.2e-02   7.2e-03   3.9e-03   1.9e-03   8.1e-04   3.3e-04     -1.19
-  L spline arc length        9.5e-03   5.1e-03   2.2e-03   7.0e-04   1.3e-04   6.4e-06     -2.77
+  A shoelace                 2.9e-03   9.3e-04   3.1e-04   1.1e-04   3.7e-05   1.3e-05   4.6e-06   1.6e-06   5.7e-07   2.0e-07   7.2e-08   2.5e-08   8.9e-09   3.2e-09     -1.50
+  A Simpson on data          1.1e-03   3.5e-04   1.2e-04   4.1e-05   1.4e-05   5.1e-06   1.8e-06   6.3e-07   2.2e-07   7.9e-08   2.8e-08   9.9e-09   3.5e-09   1.2e-09     -1.50
+  A spline (natural)         1.5e-03   4.9e-04   1.6e-04   5.7e-05   2.0e-05   7.0e-06   2.5e-06   8.7e-07   3.1e-07   1.1e-07   3.9e-08   1.4e-08   4.8e-09   1.7e-09     -1.50
+  A spline (not-a-knot)      1.1e-03   3.6e-04   1.2e-04   4.2e-05   1.5e-05   5.2e-06   1.8e-06   6.5e-07   2.3e-07   8.1e-08   2.9e-08   1.0e-08   3.6e-09   1.3e-09     -1.50
+  L polygon length           1.2e-02   7.2e-03   3.9e-03   1.9e-03   8.1e-04   3.3e-04   1.2e-04   4.6e-05   1.7e-05   6.1e-06   2.2e-06   7.8e-07   2.8e-07   9.9e-08     -1.49
+  L spline arc length        9.5e-03   5.1e-03   2.2e-03   7.0e-04   1.3e-04   6.4e-06   4.2e-06   1.6e-06   3.6e-07   7.1e-08   1.3e-08   2.3e-09   4.1e-10   7.2e-11     -2.50
 -- cosine spacing
-  A shoelace                 1.6e-03   3.7e-04   8.8e-05   2.2e-05   5.3e-06   1.3e-06     -2.02
-  A Simpson on data          7.4e-04   9.4e-05   1.2e-05   1.4e-06   1.8e-07   2.2e-08     -3.01
-  A spline (natural)         3.7e-05   4.7e-06   6.2e-07   7.9e-08   1.0e-08   1.3e-09     -2.98
-  A spline (not-a-knot)      1.4e-05   2.4e-06   3.5e-07   4.7e-08   6.1e-09   7.7e-10     -2.94
-  L polygon length           5.1e-03   1.3e-03   3.0e-04   7.4e-05   1.8e-05   4.5e-06     -2.02
-  L spline arc length        2.8e-03   2.8e-04   4.4e-06   8.1e-07   2.9e-08   8.1e-10     -4.21
-  A Simpson in theta         8.7e-05   6.5e-06   4.0e-07   2.4e-08   1.5e-09   9.1e-11     -4.03
+  A shoelace                 1.6e-03   3.7e-04   8.8e-05   2.2e-05   5.3e-06   1.3e-06   3.3e-07   8.2e-08   2.1e-08   5.1e-09   1.3e-09   3.2e-10   8.0e-11   2.0e-11     -2.00
+  A spline (natural)         1.9e-04   2.0e-05   2.2e-06   2.7e-07   3.3e-08   4.1e-09   5.1e-10   6.4e-11   7.9e-12   9.9e-13   1.2e-13   1.5e-14   1.9e-15   2.4e-16     -3.00
+  A spline (not-a-knot)      7.4e-05   1.4e-06   2.7e-08   4.6e-10   3.3e-13   7.1e-13   6.5e-14   4.7e-15   3.1e-16   0.0e+00   1.4e-17   1.4e-17   1.4e-17   1.4e-17     -3.72
+  L polygon length           5.1e-03   1.3e-03   3.0e-04   7.4e-05   1.8e-05   4.5e-06   1.1e-06   2.8e-07   7.0e-08   1.8e-08   4.4e-09   1.1e-09   2.7e-10   6.8e-11     -2.00
+  L spline arc length        2.8e-03   2.8e-04   4.4e-06   8.1e-07   2.9e-08   8.1e-10   1.9e-11   2.1e-13   1.6e-14   1.3e-15   4.4e-16   4.4e-16   4.4e-16   4.4e-16     -5.32
+  A Simpson in theta         8.7e-05   6.5e-06   4.0e-07   2.4e-08   1.5e-09   9.1e-11   5.6e-12   3.5e-13   2.2e-14   1.4e-15   1.1e-16   1.4e-17   1.4e-17   1.4e-17     -4.00
 
 Expected:
   uniform : the sqrt(x) nose limits every area rule to n^-1.5 (eq. (10)). Polygon length also tends
             to n^-1.5, but slowly (pre-asymptotic slope ~ -1.2 at n <= 320; -1.42 at n ~ 2500).
   cosine  : x = (1 - cos theta)/2 clusters points at the nose like x ~ theta^2.
             shoelace / polygon length = trapezoid on the boundary in theta → n^-2.
-            Simpson / spline in x: still interpolate sqrt(x) in x; the first panel [0, x_2], x_2 ~ h^2,
-            has error ~ x_2^1.5 = h^3 → n^-3, not n^-4.
+            spline in theta (same integrand as Simpson in theta) is smooth: not-a-knot → n^-4 or faster;
+            natural forces S'' = 0 at the ends although g''(0) != 0 (g ~ theta^2 at the nose) → degraded to n^-3.
+            (Interpolating in x instead would still see sqrt(x): first panel x_2 ~ h^2 → h^3, n^-3.)
             Simpson in theta (same data, integrand times x'(theta) = sin(theta)/2) is smooth → n^-4.
             Spline arc length (parametrised by chord length, smooth in theta) → about n^-4.
 saved figures/Figure_E11.pdf
