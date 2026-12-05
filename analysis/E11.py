@@ -13,7 +13,8 @@ A_ref = NACA0012["A"]
 L_ref = perimeter_graph_s(foil.dyt_ds, lambda s: -foil.dyt_ds(s), 0, 1, rule="gauss", n=200)
 ## 기준값 : 넓이는 정확값 (E8), 둘레는 E9 기준값
 
-ns = np.array([10, 20, 40, 80, 160, 320, 640, 1280, 2560, 5120])
+NS = {"uniform": 10 * 2 ** np.arange(21),   # 10 ... 10485760 (E11 전체 약 2분, 메모리 약 3.6 GB) : uniform 은 둘레 (polygon / spline arc length) 의 점근 기울기가 늦게 나타남
+      "cosine":  10 * 2 ** np.arange(10)}   # 10 ... 5120
 
 
 def nodes(n, spacing):  # n (int, number of intervals), spacing ("uniform" | "cosine") -> ndarray (n + 1 points)
@@ -62,36 +63,25 @@ FLOOR = {("cosine", "A", "spline (not-a-knot)"): 1e-16}
 
 results = {}
 for spacing in ("uniform", "cosine"):
-    rows = [sampled(n, spacing) for n in ns]
+    rows = [sampled(n, spacing) for n in NS[spacing]]
     results[spacing] = {k: np.array([r[k] for r in rows]) for k in rows[0]}
 
-print(f"{'':<26}" + "".join(f"{'n=' + str(n):>10}" for n in ns) + "     slope")
 for spacing, res in results.items():
+    ns = NS[spacing]
     print(f"-- {spacing} spacing")
+    print(f"{'':<26}" + "".join(f"{'n=' + str(n):>10}" for n in ns) + "     slope")
     for (q, name), err in res.items():
         print(f"  {q} {name:<22}" + "".join(f"{e:10.1e}" for e in err) + f"  {fit_slope(ns, err, tail=3, floor=FLOOR.get((spacing, q, name), ROUNDING)):8.2f}")
-print("""
-Expected:
-  uniform : the sqrt(x) nose limits every area rule to n^-1.5 (eq. (10)). Polygon length also tends
-            to n^-1.5, but slowly (pre-asymptotic slope ~ -1.2 at n <= 320; -1.42 at n ~ 2500).
-  cosine  : x = (1 - cos theta)/2 clusters points at the nose like x ~ theta^2.
-            shoelace / polygon length = trapezoid on the boundary in theta → n^-2.
-            spline in theta (same integrand as Simpson in theta) is smooth: not-a-knot → n^-4 or faster;
-            natural forces S'' = 0 at the ends although g''(0) != 0 (g ~ theta^2 at the nose) → degraded to n^-3.
-            (Interpolating in x instead would still see sqrt(x): first panel x_2 ~ h^2 → h^3, n^-3.)
-            Simpson in theta (same data, integrand times x'(theta) = sin(theta)/2) is smooth → n^-4.
-            Spline arc length (parametrised by chord length, smooth in theta) → about n^-4.""")
-
-
 
 # --------------------------------------------------------------------------
 # Figure: rows = area / perimeter, columns = uniform / cosine
 # --------------------------------------------------------------------------
-fig, ax = plt.subplots(2, 2, figsize=(11, 8.5), sharex=True)
+fig, ax = plt.subplots(2, 2, figsize=(11, 8.5), sharex="col")
 ylabels = {"A": "|error| in area (chord² units)", "L": "|error| in perimeter (chord units)"}
 guides = {"uniform": (-1.5,), "cosine": (-2, -3, -4)}
 
 for col, spacing in enumerate(("uniform", "cosine")):
+    ns = NS[spacing]
     for row, q in enumerate(("A", "L")):
         a = ax[row, col]
         curves = {name: err for (qq, name), err in results[spacing].items() if qq == q}
