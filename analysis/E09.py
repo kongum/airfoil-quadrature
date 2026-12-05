@@ -82,7 +82,7 @@ print(f"\n2. Adaptive Simpson on [1e-6, 1], tol = {tol4:g}:  {fc.n} evaluations,
 print(f"  value {L_ad:.10f};  L_ref - value = {L_ref - L_ad:.3e}  vs  cut-off piece 2c·sqrt(1e-6) = {cut:.3e}")
 print(f"  nodes with x < 1e-3: {np.sum(nodes < 1e-3)} of {nodes.size}")
 print(f"  local spacing h(x) ~ x^{p_w:.2f} near the nose "
-      f"(prediction ~ x^1.125: Simpson local error h^5 f'''' ~ h^5 x^-3.5 balanced against tol·h)")
+      f"(prediction ~ x^1.125: Simpson local error h^5 f'''' ~ h^5 x^-4.5 balanced against tol·h)")
 
 
 # --------------------------------------------------------------------------
@@ -107,6 +107,10 @@ style_axes(a, "x (chord units, log scale)", "number of nodes per bin",
 a = ax[2]
 plot_loglog(a, mids, widths, f"local spacing h(x)  (~ x^{p_w:.2f})", fmt=".", ms=3, color="C2")
 plot_loglog(a, mids, arc_x(mids) * 1e-4, r"integrand $2\sqrt{1+y_t'^2}$ ($\times 10^{-4}$)", fmt="-", color="C3")
+h_ideal = 0.25 * (16 * 30720 * tol4 / (105 * c * (1 - a4))) ** 0.25 * mids ** 1.125
+## h_ideal : 적응 Simpson 이 받아들이는 가장 큰 간격 (accept |S2 - S1| = H^5 |f''''| / 3072 < 10 tol H / (b - a),
+## 점 간격 h = H / 4) 에 앞전 근사 f'''' ≈ (105/16) c x^-4.5 를 넣은 것 → 0.0318 x^1.125, x < 1e-2 에서 정확
+plot_loglog(a, mids, h_ideal, r"$h_{ideal} \approx 0.0318\,x^{9/8}$", fmt="--", color="k")
 style_axes(a, "x (chord units)", "spacing (chord units)", "(c) spacing shrinks where the integrand blows up")
 
 savefig(fig, "Figure_E09.pdf")

@@ -9,5 +9,5 @@ Reference value
 2. Adaptive Simpson on [1e-6, 1], tol = 1e-08:  1633 evaluations, 1633 distinct nodes
   value 2.0391927966;  L_ref - value = 3.561e-04  vs  cut-off piece 2c·sqrt(1e-6) = 3.563e-04
   nodes with x < 1e-3: 1179 of 1633
-  local spacing h(x) ~ x^1.13 near the nose (prediction ~ x^1.125: Simpson local error h^5 f'''' ~ h^5 x^-3.5 balanced against tol·h)
+  local spacing h(x) ~ x^1.13 near the nose (prediction ~ x^1.125: Simpson local error h^5 f'''' ~ h^5 x^-4.5 balanced against tol·h)
 saved figures/Figure_E09.pdf
