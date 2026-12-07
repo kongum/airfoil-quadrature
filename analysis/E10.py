@@ -86,7 +86,6 @@ Y_E = "|error| (chord units / chord² units)"
 
 a = ax[0]
 N, err = ell_res["L"]
-print(N, err, fit_rate(N, err), "kongum______-")
 plot_semilogy(a, N, err, "ellipse perimeter", rate=fit_rate(N, err), fmt="o-")
 
 for key, label in (("L", "NACA 0012 perimeter"), ("A", "NACA 0012 area")):
