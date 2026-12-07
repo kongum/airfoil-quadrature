@@ -66,7 +66,7 @@ for key in ("L", "A"):
 # (c) split at the corner (foil.corners = (0, pi): nose and trailing edge)
 # --------------------------------------------------------------------------
 print("\n(c) NACA 0012 split at the corners", foil.corners)
-foil_split = {}
+foil_split = {} 
 for rule, Ns in (("trapezoid", Ns_foil), ("gauss", np.arange(2, 41, 2))):
     for key in ("L", "A"):
         N, err = study(foil, Ns, key, ref_foil, rule=rule, breaks=foil.corners)
@@ -80,14 +80,15 @@ for rule, Ns in (("trapezoid", Ns_foil), ("gauss", np.arange(2, 41, 2))):
 # --------------------------------------------------------------------------
 # Figure
 # --------------------------------------------------------------------------
-fig, ax = plt.subplots(1, 3, figsize=(16, 4.8))
+fig, ax = plt.subplots(1, 4, figsize=(16, 4.8))
 X_N = "evaluation points N on the curve"
 Y_E = "|error| (chord units / chord² units)"
 
 a = ax[0]
 N, err = ell_res["L"]
+print(N, err, fit_rate(N, err), "kongum______-")
 plot_semilogy(a, N, err, "ellipse perimeter", rate=fit_rate(N, err), fmt="o-")
-## 타원 넓이는 모든 N에서 오차 0 (로그 축에 그릴 점 없음) → 그리지 않고 출력으로만 보고
+
 for key, label in (("L", "NACA 0012 perimeter"), ("A", "NACA 0012 area")):
     N, err = foil_per[key]
     keep = N <= 128
@@ -107,10 +108,22 @@ a = ax[2]
 for (rule, key), (N, err) in foil_split.items():
     label = f"split, {rule}, {'perimeter' if key == 'L' else 'area'}"
     if rule == "gauss":
-        plot_loglog(a, N, err, label, fmt="o-", ms=4)
+        plot_loglog(a, N, err, label, fmt="s--", ms=4)
     else:
-        plot_loglog(a, N, err, label, slope=fit_slope(N, err, tail=4), fmt="s--", ms=4)
-style_axes(a, X_N, Y_E, "(c) split at the corners: Gauss recovers spectral rate")
+        plot_loglog(a, N, err, label, slope=fit_slope(N, err, tail=4), fmt="o-", ms=4)
+style_axes(a, X_N, Y_E, "(c) split, log-log: trapezoid vs Gauss")
+
+a = ax[3]
+for (rule, key), (N, err) in foil_split.items():
+    label = f"split, {rule}, {'perimeter' if key == 'L' else 'area'}"
+    if rule == "gauss":
+        plot_semilogy(a, N, err, label, rate = fit_rate(N, err), fmt="o-", ms=4)
+style_axes(a, X_N, Y_E, "(d) split, Gauss, semilog: spectral")
+
 a.set_ylim(bottom=1e-17)
 
+for a in ax:
+    a.title.set_fontsize(10)
+
 savefig(fig, "Figure_E10.pdf")
+
