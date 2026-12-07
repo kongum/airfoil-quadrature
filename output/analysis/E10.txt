@@ -1,6 +1,6 @@
 (a) Ellipse, periodic trapezoid in phi
-  L: N=8: 4.4e-03  N=16: 1.8e-05  N=32: 9.4e-10  N=64: 0.0e+00  N=128: 0.0e+00
-  A: N=8: 0.0e+00  N=16: 0.0e+00  N=32: 0.0e+00  N=64: 0.0e+00  N=128: 0.0e+00
+  L: N=8: 4.4e-03  N=16: 1.8e-05  N=32: 9.4e-10  N=64: 0.0e+00
+  A: N=8: 0.0e+00
   perimeter rate: err ~ exp(-0.64 N)  (fitted before rounding level)
   sanity (Readme §3): perimeter error 4e-3 (N=8), 2e-5 (16), 9e-10 (32), rounding at 64
   area: x y' - y x' = ab is constant in phi, so the trapezoid rule is exact for every N

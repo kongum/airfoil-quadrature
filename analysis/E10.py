@@ -30,7 +30,7 @@ def study(curve, Ns, key, ref, **kw):  # curve, Ns (iterable), key ("A" | "L"), 
     pieces = len(set(kw.get("breaks") or ())) or 1
     ## breaks = (0, pi) → 2 조각, breaks 없음 → 1 (한 주기 전체)
     method = lambda N: (props_closed(curve, N, **kw)[key], N * pieces)
-    N, err, _ = convergence_study(method, Ns, ref[key])
+    N, err, _ = convergence_study(method, Ns, ref[key], stop_ulp=True)
     return N, err
 
 

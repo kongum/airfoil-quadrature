@@ -55,7 +55,7 @@ for ax, (title, subst, gauss_ns, predicted) in zip(axes[:2], cases):
         if rule == "gauss":
             grid = gauss_ns
         
-        N, err, _ = convergence_study(lambda n: area(rule, n, subst), grid, exact)
+        N, err, _ = convergence_study(lambda n: area(rule, n, subst), grid, exact, stop_ulp=True)
         results[title, name] = (N, err)
         p_th = predicted[name]
 

@@ -16,6 +16,10 @@ from .quadrature import Counter
 ROUNDING = 1e-14
 ## ROUNDING : 이보다 작은 오차는 반올림 수준으로 보고 기울기 계산에서 제외
 
+STOP_ULPS = 10
+## STOP_ULPS : convergence_study(stop_ulp=True) 의 중단 기준, |오차| <= STOP_ULPS * ulp(exact)
+##             (E08 / E10 의 반올림 바닥은 0 ~ 5 ulp → 10 ulp 면 바닥은 잡고 아직 수렴 중인 점은 남김)
+
 FIGURES = Path(__file__).resolve().parents[1] / "figures"
 ## FIGURES : 프로젝트 루트의 figures/ 폴더 (어디서 실행해도 같은 곳에 저장)
 
@@ -31,8 +35,12 @@ def counted(rule, f, *args, **kw):  # rule (callable), f (callable), *args, **kw
     return float(value), fc.n
 
 
-def convergence_study(method, ns, exact):  # method (callable: n -> (float, int)), ns (iterable), exact (float) -> tuple (ndarray, ndarray, ndarray)
-    """Call method(n) for every n in ns. Returns (N_evals, abs_err, values) as arrays."""
+def convergence_study(method, ns, exact, stop_ulp=False):  # method (callable: n -> (float, int)), ns (iterable), exact (float), stop_ulp (bool) -> tuple (ndarray, ndarray, ndarray)
+    """Call method(n) for every n in ns. Returns (N_evals, abs_err, values) as arrays.
+
+    stop_ulp : stop as soon as |error| <= STOP_ULPS * ulp(exact); the remaining n are not computed
+               (the returned arrays end at that n, which is included).
+    """
     ## method : n -> (값, 호출 횟수). 보통 counted를 감싼 lambda
     ## ns     : 시험할 n 목록 (소구간 수, Gauss 점 수, Romberg 행 수 ...)
     ## exact  : 기준값 (정답 또는 훨씬 정밀한 계산값 — 보고서에 어느 쪽인지 명시)
@@ -41,6 +49,9 @@ def convergence_study(method, ns, exact):  # method (callable: n -> (float, int)
         v, ne = method(n)
         val.append(v)
         N.append(ne)
+        if stop_ulp and abs(v - exact) <= STOP_ULPS * np.spacing(abs(exact)):
+            break
+            ## 오차가 반올림 바닥 (기준값의 10 ulp) 이하 → 더 큰 n 은 계산하지 않음
     N, val = np.asarray(N), np.asarray(val, dtype=float)
     return N, np.abs(val - exact), val
 
