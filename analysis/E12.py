@@ -17,25 +17,30 @@ b_a = 1.0
 ## b_a : 적분 구간 길이 b - a (시위 1)
 
 
-def surfaces(X, Y, n):  # X, Y (ndarray, polygon), n (int) -> tuple of two (X, Y) open curves
-    """Split the CCW polygon of NACA4.polygon(n) into its two surfaces, each nose -> tail.
+def surfaces(X, Y, m):  # X, Y (ndarray, polygon), m (int, points per surface) -> tuple of two (X, Y) open curves
+    """Split the CCW polygon of NACA4.polygon(m) into its two surfaces, each nose -> tail.
 
-    polygon = lower nose->tail (n points), then upper tail->nose without the shared tail/nose points.
+    polygon = lower nose->tail (m points), then upper tail->nose without the shared tail/nose points.
     """
-    lower = X[:n], Y[:n]
-    upper = (np.concatenate([[X[0]], X[n:][::-1], [X[n - 1]]]),
-             np.concatenate([[Y[0]], Y[n:][::-1], [Y[n - 1]]]))
+    lower = X[:m], Y[:m]
+    upper = (np.concatenate([[X[0]], X[m:][::-1], [X[m - 1]]]),
+             np.concatenate([[Y[0]], Y[m:][::-1], [Y[m - 1]]]))
     ## upper : 앞전(공유점) + 윗면 내부점(뒤집어서 앞전→뒷전) + 뒷전(공유점) — 공유점의 잡음도 같은 값
     return lower, upper
 
 
-def spline_length(X, Y, n):  # -> float
-    return sum(perimeter_spline(*s) for s in surfaces(X, Y, n))
+def spline_length(X, Y, n):  # n (int, number of intervals per surface) -> float
+    return sum(perimeter_spline(*s) for s in surfaces(X, Y, n + 1))
+    ## surfaces 의 인자는 면당 점 개수 → n 구간이면 n + 1
 
 
 def noise_study(n, sigma, with_spline):  # n (int), sigma (float), with_spline (bool) -> dict of arrays
-    """M noisy realisations of the n-point outline. Returns per-realisation A, L_poly, (L_spline)."""
-    X, Y = foil.polygon(n, "uniform")
+    """M noisy realisations of the outline with n intervals (n + 1 points) per surface.
+
+    Returns per-realisation A, L_poly, (L_spline).
+    """
+    X, Y = foil.polygon(n + 1, "uniform")
+    ## NACA4.polygon 의 인자는 점 개수 → n 구간이면 n + 1 (E11 과 같은 n)
     rng = np.random.default_rng([SEED, n, int(round(-np.log10(sigma)))])
     ## 시드 고정: (SEED, n, sigma) 마다 독립된 흐름 — 다시 돌려도 같은 결과
     out = {"A": [], "L_poly": [], "L_spline": []}
@@ -52,8 +57,8 @@ def noise_study(n, sigma, with_spline):  # n (int), sigma (float), with_spline (
 
 def predictions(n, sigma):  # -> dict
     """Section 1.5 predictions for the two-surface outline (each surface contributes once)."""
-    h = b_a / (n - 1)
-    X, _ = foil.polygon(n, "uniform")
+    h = b_a / n
+    X, _ = foil.polygon(n + 1, "uniform")
     c = (np.roll(X, 1) - np.roll(X, -1)) / 2
     ## shoelace A = sum_i y_i (x_{i-1} - x_{i+1}) / 2 → 잡음에 대해 선형, 계수 c_i
     return dict(
@@ -78,7 +83,7 @@ hdr = (f"{'n':>4} {'sigma':>7} {'sigma/h':>7} | {'A shift':>10} {'A std':>9} {'p
 print(hdr)
 print("-" * len(hdr))
 for n in (80, 320):
-    X, Y = foil.polygon(n, "uniform")
+    X, Y = foil.polygon(n + 1, "uniform")
     poly0 = props_polygon(X, Y)
     clean[n] = dict(A=poly0["A"], L_poly=poly0["L"], L_spline=spline_length(X, Y, n))
     ## clean : 잡음 없는 같은 n 의 값 → 편향 = 평균(잡음) - clean (이산화 오차와 분리)
@@ -126,7 +131,7 @@ fig, ax = plt.subplots(1, 2, figsize=(11, 4.5))
 for k, sigma in enumerate(sigmas):
     stats = [noise_study(n, sigma, with_spline=False) for n in ns]
     A_std = np.array([np.std(s["A"], ddof=1) for s in stats])
-    X0 = [props_polygon(*foil.polygon(n, "uniform"))["L"] for n in ns]
+    X0 = [props_polygon(*foil.polygon(n + 1, "uniform"))["L"] for n in ns]
     L_bias = np.array([np.mean(s["L_poly"]) - x0 for s, x0 in zip(stats, X0)])
     pr = [predictions(n, sigma) for n in ns]
     color = f"C{k}"
@@ -137,9 +142,9 @@ for k, sigma in enumerate(sigmas):
 
 for a in ax:
     a.plot([], [], "k-", alpha=0.6, label="prediction (Section 1.5)")
-style_axes(ax[0], "points per surface n", "std of area error (chord² units)",
+style_axes(ax[0], "intervals per surface n", "std of area error (chord² units)",
            "(a) area: noise averages out, std ∝ n^-1/2")
-style_axes(ax[1], "points per surface n", "mean perimeter bias (chord units)",
+style_axes(ax[1], "intervals per surface n", "mean perimeter bias (chord units)",
            "(b) perimeter: bias grows ∝ n² (σ ≪ h)")
 for a in ax:
     handles, labels = a.get_legend_handles_labels()
