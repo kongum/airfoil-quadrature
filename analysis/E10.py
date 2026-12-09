@@ -80,7 +80,8 @@ for rule, Ns in (("trapezoid", Ns_foil), ("gauss", np.arange(2, 41, 2))):
 # --------------------------------------------------------------------------
 # Figure
 # --------------------------------------------------------------------------
-fig, ax = plt.subplots(1, 4, figsize=(16, 4.8))
+fig, ax = plt.subplots(2, 2, figsize=(11, 8.5))
+ax = ax.ravel()
 X_N = "evaluation points N on the curve"
 Y_E = "|error| (chord units / chord² units)"
 
