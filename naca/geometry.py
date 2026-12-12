@@ -8,17 +8,27 @@ The integration rule is a parameter: rule="trapezoid" | "simpson" | "romberg" |
 "adaptive" | "gauss", or any callable rule(f, a, b, n).
 """
 
+from __future__ import annotations
+
+from collections.abc import Callable, Sequence
+from typing import TYPE_CHECKING, cast
+
 import numpy as np
+from numpy.typing import ArrayLike
 
 from .quadrature import (trapezoid, simpson, romberg, adaptive_simpson,
                          gauss_legendre, gauss_nodes, substitute_s2)
 from . import spline
 # spline : module, so spline.CubicSpline is looked up when perimeter_spline is called
 
+if TYPE_CHECKING:
+    from .shapes import NACA4, Ellipse
+# TYPE_CHECKING : shapes is imported for the type checker only (no new run-time import)
+
 RULES = {
     "trapezoid": lambda f, a, b, n, tol: trapezoid(f, a, b, n),
     "simpson":   lambda f, a, b, n, tol: simpson(f, a, b, n),
-    "romberg":   lambda f, a, b, n, tol: romberg(f, a, b, n, tol=tol),   # n = levels
+    "romberg":   lambda f, a, b, n, tol: cast(float, romberg(f, a, b, n, tol=tol)),   # n = levels; cast: without return_table romberg returns the value only
     "adaptive":  lambda f, a, b, n, tol: adaptive_simpson(f, a, b, tol),  # n unused
     "gauss":     lambda f, a, b, n, tol: gauss_legendre(f, a, b, n),
 }
@@ -27,7 +37,8 @@ RULES = {
 #   meaning of n : trapezoid/simpson = subintervals, romberg = levels, gauss = points, adaptive = unused (uses tol)
 
 
-def integrate(g, a, b, rule="simpson", n=64, tol=1e-10, subst=False):  # g (callable), a (float), b (float), rule (str or callable), n (int), tol (float), subst (bool) -> float
+def integrate(g: Callable, a: float, b: float, rule: str | Callable = "simpson", n: int = 64,
+              tol: float = 1e-10, subst: bool = False) -> float:
     """∫_a^b g dx with the chosen rule; subst=True applies x = s^2 first."""
     # rule  : rule name ("simpson", ...) or a function of the form rule(f, a, b, n)
     # subst : if True, apply the substitution x = s^2 first (removes the sqrt(x) singularity, E8)
@@ -51,25 +62,25 @@ def integrate(g, a, b, rule="simpson", n=64, tol=1e-10, subst=False):  # g (call
 # (a) graph form — yu, yl are functions of x
 # --------------------------------------------------------------------------
 # **kw : options passed straight to integrate (rule, n, tol, subst)
-def area_graph(yu, yl, a, b, **kw):  # yu (callable), yl (callable), a (float), b (float), **kw (dict) -> float
+def area_graph(yu: Callable, yl: Callable, a: float, b: float, **kw) -> float:
     return integrate(lambda x: yu(x) - yl(x), a, b, **kw)
 
 
-def centroid_graph(yu, yl, a, b, **kw):  # yu (callable), yl (callable), a (float), b (float), **kw (dict) -> tuple (float, float)
+def centroid_graph(yu: Callable, yl: Callable, a: float, b: float, **kw) -> tuple[float, float]:
     A = area_graph(yu, yl, a, b, **kw)
     xbar = integrate(lambda x: x * (yu(x) - yl(x)), a, b, **kw) / A
     ybar = integrate(lambda x: yu(x) ** 2 - yl(x) ** 2, a, b, **kw) / (2 * A)
     return xbar, ybar
 
 
-def second_moments_graph(yu, yl, a, b, **kw):  # yu (callable), yl (callable), a (float), b (float), **kw (dict) -> tuple (float, float)
+def second_moments_graph(yu: Callable, yl: Callable, a: float, b: float, **kw) -> tuple[float, float]:
     """(Ix about the x-axis, Iy about the y-axis)."""
     Ix = integrate(lambda x: yu(x) ** 3 - yl(x) ** 3, a, b, **kw) / 3
     Iy = integrate(lambda x: x * x * (yu(x) - yl(x)), a, b, **kw)
     return Ix, Iy
 
 
-def perimeter_graph_s(dyu_ds, dyl_ds, a, b, **kw):  # dyu_ds (callable), dyl_ds (callable), a (float), b (float), **kw (dict) -> float
+def perimeter_graph_s(dyu_ds: Callable, dyl_ds: Callable, a: float, b: float, **kw) -> float:
     """Arc length after x = s^2.
 
     dyu_ds, dyl_ds are d/ds [y(s^2)]; the integrand is sqrt((2s)^2 + (dy/ds)^2), smooth in s.
@@ -89,7 +100,8 @@ def perimeter_graph_s(dyu_ds, dyl_ds, a, b, **kw):  # dyu_ds (callable), dyl_ds 
 # --------------------------------------------------------------------------
 # (b) closed curve — Green's theorem, eq. (8)
 # --------------------------------------------------------------------------
-def props_closed(curve, N, rule="trapezoid", breaks=None, tol=1e-10):  # curve (NACA4 or Ellipse), N (int), rule (str or callable), breaks (sequence or None), tol (float) -> dict
+def props_closed(curve: NACA4 | Ellipse, N: int, rule: str | Callable = "trapezoid",
+                 breaks: Sequence | None = None, tol: float = 1e-10) -> dict:
     """Area, perimeter, centroid, second moments of a CCW closed curve.
 
     curve  : object with point(phi), d_point(phi), period (see shapes.py); phi = curve parameter
@@ -102,7 +114,7 @@ def props_closed(curve, N, rule="trapezoid", breaks=None, tol=1e-10):  # curve (
     phi0, phi1 = curve.period
     # phi0, phi1 : parameter interval (usually 0, 2pi)
 
-    def line_integral(h):  # h (callable: x, y, dx, dy -> ndarray) -> float
+    def line_integral(h: Callable) -> float:  # h : x, y, dx, dy -> ndarray
         # inner function: computes the line integral of h(x, y, dx, dy) as a 1-D integral in phi.
         # dx, dy in h receive dx/dphi, dy/dphi, so  oint P dx = int P(x(phi), y(phi)) x'(phi) dphi
         g = lambda phi: h(*curve.point(phi), *curve.d_point(phi))
@@ -135,7 +147,7 @@ def props_closed(curve, N, rule="trapezoid", breaks=None, tol=1e-10):  # curve (
 # --------------------------------------------------------------------------
 # (c) polygon / point data — shoelace, eq. (9)
 # --------------------------------------------------------------------------
-def props_polygon(X, Y):  # X (ndarray), Y (ndarray) -> dict
+def props_polygon(X: np.ndarray, Y: np.ndarray) -> dict:
     """Same dict as props_closed, from a closed CCW polygon (last vertex not repeated).
 
     All formulas are exact for the polygon (Green's theorem on straight edges):
@@ -170,7 +182,7 @@ def props_polygon(X, Y):  # X (ndarray), Y (ndarray) -> dict
 # --------------------------------------------------------------------------
 # (d) point data — arc length of the interpolating spline (E11, E12)
 # --------------------------------------------------------------------------
-def perimeter_spline(X, Y, bc="not-a-knot", n_gauss=5):  # X, Y (array-like), bc (str or tuple), n_gauss (int) -> float
+def perimeter_spline(X: ArrayLike, Y: ArrayLike, bc: str | tuple = "not-a-knot", n_gauss: int = 5) -> float:
     """Arc length of the OPEN curve through the points (X, Y), via parametric cubic splines.
 
     The parameter is the cumulative chord length t (polygon length up to each point), so the

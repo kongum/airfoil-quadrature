@@ -1,6 +1,6 @@
 import numpy as np
 
-def point_in_polygon(px, py, X, Y): # -> tuple (bool)
+def point_in_polygon(px, py, X, Y) -> np.ndarray:  # bool array, same shape as px
     px, py = np.asarray(px, dtype=float), np.asarray(py, dtype=float)
     X, Y = np.asarray(X, dtype=float), np.asarray(Y, dtype=float)
     if px.shape != py.shape:
@@ -23,7 +23,7 @@ def point_in_polygon(px, py, X, Y): # -> tuple (bool)
     return inside
 
 
-def _box(X, Y, box):  # -> tuple (xmin, xmax, ymin, ymax)
+def _box(X, Y, box) -> tuple:  # (xmin, xmax, ymin, ymax)
     """The sampling box: the one given, or the tight bounding box of the polygon."""
     if box is None:
         return float(np.min(X)), float(np.max(X)), float(np.min(Y)), float(np.max(Y))

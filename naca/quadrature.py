@@ -1,9 +1,12 @@
+from collections.abc import Callable
+
 import numpy as np
+from numpy.typing import ArrayLike
 
 # --------------------------------------------------------------------------
 # Infrastructure
 # --------------------------------------------------------------------------
-def _eval(f, x):  # f (callable), x (float or ndarray) -> ndarray (float)
+def _eval(f: Callable, x: float | np.ndarray) -> np.ndarray:  # result dtype float
     """Evaluate f on an array in one call; f must be a numpy expression (or a constant)."""
     # note : f must be a numpy expression (np.sin, not math.sin). Three cases by the result shape.
     x = np.asarray(x, dtype=float)
@@ -20,7 +23,7 @@ def _eval(f, x):  # f (callable), x (float or ndarray) -> ndarray (float)
         # shape mismatch means f is written wrong -> raise immediately
 
 
-def function_to_table(f, a, b, n):  # f (callable), a (float), b (float), n (int) -> tuple (ndarray, ndarray)
+def function_to_table(f: Callable, a: float, b: float, n: int) -> tuple[np.ndarray, np.ndarray]:
     """Sample f at n + 1 equally spaced nodes on [a, b]."""
 
     if not callable(f):
@@ -32,13 +35,13 @@ def function_to_table(f, a, b, n):  # f (callable), a (float), b (float), n (int
     # returns : (node array, function value array)
 
 
-def substitute_s2(g):  # g (callable) -> callable
+def substitute_s2(g: Callable) -> Callable:
     """∫_a^b g(x) dx = ∫_{√a}^{√b} g(s²)·2s ds.  Use with a -> sqrt(a), b -> sqrt(b)."""
     # note: the interval must also be changed [a, b] -> [sqrt(a), sqrt(b)] when calling.
     return lambda s: g(s * s) * 2 * s
 
 
-def _check_table(xi, fi):  # xi (array-like), fi (array-like) -> tuple (ndarray, ndarray)
+def _check_table(xi: ArrayLike, fi: ArrayLike) -> tuple[np.ndarray, np.ndarray]:
     xi = np.asarray(xi, dtype=float)
     fi = np.asarray(fi, dtype=float)
 
@@ -52,12 +55,12 @@ def _check_table(xi, fi):  # xi (array-like), fi (array-like) -> tuple (ndarray,
 # --------------------------------------------------------------------------
 # Data form
 # --------------------------------------------------------------------------
-def trapezoid_data(xi, fi):  # xi (array-like), fi (array-like) -> float
+def trapezoid_data(xi: ArrayLike, fi: ArrayLike) -> float:
     xi, fi = _check_table(xi, fi)
     return float(np.sum(np.diff(xi) * (fi[:-1] + fi[1:]) / 2))
 
 
-def simpson_data(xi, fi):  # xi (array-like, any spacing, length >= 3), fi (array-like) -> float
+def simpson_data(xi: ArrayLike, fi: ArrayLike) -> float:  # xi : any spacing, length >= 3
     """Composite Simpson on data with arbitrary (non-uniform) spacing and any number of points >= 3.
 
     Each panel [x0, x2] uses the 3-point rule exact for quadratics with
@@ -94,19 +97,20 @@ def simpson_data(xi, fi):  # xi (array-like, any spacing, length >= 3), fi (arra
 # --------------------------------------------------------------------------
 # Callable form
 # --------------------------------------------------------------------------
-def trapezoid(f, a, b, n):  # f (callable), a (float), b (float), n (int) -> float
+def trapezoid(f: Callable, a: float, b: float, n: int) -> float:
     """Composite trapezoid, n subintervals (n + 1 evaluations)."""
     return trapezoid_data(*function_to_table(f, a, b, n))
 
 
-def simpson(f, a, b, n):  # f (callable), a (float), b (float), n (int, even) -> float
+def simpson(f: Callable, a: float, b: float, n: int) -> float:  # n even
     """Composite Simpson, n subintervals (n even, n + 1 evaluations)."""
     if n % 2:
         raise ValueError("n must be even for Simpson")
     return simpson_data(*function_to_table(f, a, b, n))
 
 
-def romberg(f, a, b, levels, tol=None, return_table=False):  # f (callable), a (float), b (float), levels (int), tol (float or None), return_table (bool) -> float, or tuple (float, ndarray)
+def romberg(f: Callable, a: float, b: float, levels: int, tol: float | None = None,
+            return_table: bool = False) -> float | tuple[float, np.ndarray]:
     """Romberg integration with `levels` rows (2**(levels-1) + 1 evaluations).
 
     tol=None runs all levels (use this for convergence studies);"""
@@ -131,7 +135,8 @@ def romberg(f, a, b, levels, tol=None, return_table=False):  # f (callable), a (
 
     return (value, R[: last + 1, : last + 1]) if return_table else value
 
-def adaptive_simpson(f, a, b, tol, max_depth=50, record=None):  # f (callable), a (float), b (float), tol (float), max_depth (int), record (list or None) -> float
+def adaptive_simpson(f: Callable, a: float, b: float, tol: float, max_depth: int = 50,
+                     record: list | None = None) -> float:
     """Adaptive Simpson.
 
     record : optional list; every node where f is evaluated is appended (E9 node plot).
@@ -139,13 +144,14 @@ def adaptive_simpson(f, a, b, tol, max_depth=50, record=None):  # f (callable), 
     # tol       : target tolerance (halved when going down to the subintervals)
     # record    : if a list is given, every x where f is evaluated is appended (for the E9 node plot)
 
-    def ev(x):  # x (float) -> float
+    def ev(x: float) -> float:
         # inner function: evaluates f(x) and records x if record is given
         if record is not None:
             record.append(x)
         return f(x)
 
-    def recurse(a, b, fa, fm, fb, s, tol, depth):  # a, b, fa, fm, fb, s, tol (float), depth (int) -> float
+    def recurse(a: float, b: float, fa: float, fm: float, fb: float, s: float, tol: float,
+                depth: int) -> float:
         m = (a + b) / 2
         l, r = (a + m) / 2, (m + b) / 2
         fl, fr = ev(l), ev(r)
@@ -164,7 +170,7 @@ def adaptive_simpson(f, a, b, tol, max_depth=50, record=None):  # f (callable), 
     return float(recurse(a, b, fa, fm, fb, s, tol, 0))
 
 
-def _legendre(n, x):  # n (int), x (ndarray) -> tuple (ndarray, ndarray)
+def _legendre(n: int, x: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     p_prev, p = np.ones_like(x), x.copy()
     
     for k in range(1, n):
@@ -174,7 +180,7 @@ def _legendre(n, x):  # n (int), x (ndarray) -> tuple (ndarray, ndarray)
     return p, dp
 
 
-def gauss_nodes(n):  # n (int) -> tuple (ndarray, ndarray)
+def gauss_nodes(n: int) -> tuple[np.ndarray, np.ndarray]:
     """n-point Gauss–Legendre nodes and weights on [-1, 1], nodes in ascending order.
 
     Nodes are the roots of P_n, found by Newton's method from x_k = cos(pi (k - 1/4) / (n + 1/2));
@@ -196,7 +202,7 @@ def gauss_nodes(n):  # n (int) -> tuple (ndarray, ndarray)
     return x, w
 
 
-def gauss_legendre(f, a, b, n):  # f (callable), a (float), b (float), n (int) -> float
+def gauss_legendre(f: Callable, a: float, b: float, n: int) -> float:
     """n-point Gauss–Legendre on [a, b] (n evaluations)."""
     x, w = gauss_nodes(n)
     return float((b - a) / 2 * np.sum(w * _eval(f, (b - a) / 2 * x + (a + b) / 2)))

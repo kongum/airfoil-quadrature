@@ -16,7 +16,7 @@ Used by: E5 (spline quadrature), E11 (spline area / arc length), E12 (spline der
 import numpy as np
 
 
-def solve_tridiagonal(lower, diag, upper, rhs):  # lower, diag, upper, rhs (ndarray) -> ndarray
+def solve_tridiagonal(lower: np.ndarray, diag: np.ndarray, upper: np.ndarray, rhs: np.ndarray) -> np.ndarray:
     """Thomas algorithm for a tridiagonal system (no pivoting: use on diagonally dominant systems).
 
     lower[i] multiplies x[i-1] in row i (lower[0] unused), upper[i] multiplies x[i+1] (upper[-1] unused).
@@ -108,7 +108,7 @@ class CubicSpline:
         self.d = (c[1:] - c[:-1]) / (3 * h)
         # a, b, c, d : coefficients of every piece (length n)
 
-    def _piece(self, t):  # t (ndarray) -> tuple (ndarray of int, ndarray)
+    def _piece(self, t: np.ndarray) -> tuple[np.ndarray, np.ndarray]:  # first array : int indices
         """Index of the piece containing t, and the local variable u = t - x_i.
 
         Points outside [x_0, x_n] use the first / last piece (polynomial extrapolation).
