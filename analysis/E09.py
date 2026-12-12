@@ -2,8 +2,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 
 from naca.shapes import NACA4
-from naca.quadrature import Counter, adaptive_simpson
-from naca.geometry import perimeter_graph_s
+from naca.geometry import integrate, perimeter_graph_s
 from naca.study import (counted, convergence_study, fit_slope, first_below,
                         plot_loglog, reference_slope, style_axes, savefig)
 
@@ -70,15 +69,23 @@ for name, (rule, grid, p_th) in studies.items():
 # --------------------------------------------------------------------------
 a4, tol4 = 1e-6, 1e-8
 nodes = []
-fc = Counter(arc_x)
-L_ad = adaptive_simpson(fc, a4, 1, tol4, record=nodes)
+
+
+def arc_x_recorded(x):  # x (float) -> float
+    """arc_x that also appends every x it is evaluated at to nodes (figures (b), (c))."""
+    nodes.append(x)
+    return arc_x(x)
+    ## adaptive Simpson 은 x 를 하나씩 넘김 → 평가한 x 가 모두 nodes 에 쌓임
+
+
+L_ad, n_ad = counted(lambda f: integrate(f, a4, 1, rule="adaptive", tol=tol4), arc_x_recorded)
 nodes = np.unique(nodes)
 widths, mids = np.diff(nodes), 0.5 * (nodes[:-1] + nodes[1:])
 near = mids < 1e-2
 p_w = fit_slope(mids[near], widths[near], floor=0)
 cut = 2 * c * np.sqrt(a4)
 
-print(f"\n2. Adaptive Simpson on [1e-6, 1], tol = {tol4:g}:  {fc.n} evaluations, {nodes.size} distinct nodes")
+print(f"\n2. Adaptive Simpson on [1e-6, 1], tol = {tol4:g}:  {n_ad} evaluations, {nodes.size} distinct nodes")
 print(f"  value {L_ad:.10f};  L_ref - value = {L_ref - L_ad:.3e}  vs  cut-off piece 2c·sqrt(1e-6) = {cut:.3e}")
 print(f"  nodes with x < 1e-3: {np.sum(nodes < 1e-3)} of {nodes.size}")
 print(f"  local spacing h(x) ~ x^{p_w:.2f} near the nose "

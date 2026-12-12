@@ -9,6 +9,10 @@
   L: measured slope  -2.00   (corner → expected -2)
   A: measured slope  -2.00   (corner → expected -2)
 
+(b') NACA 0012, no split, Gauss–Legendre over [0, 2 pi]
+  L: measured slope  -2.00   (corner at phi = pi inside the interval → algebraic)
+  A: measured slope  -2.00   (corner at phi = pi inside the interval → algebraic)
+
 (c) NACA 0012 split at the corners (0.0, 3.141592653589793)
   trapezoid L: slope  -2.00  (pieces not periodic → Euler–Maclaurin h^2 term returns)
   trapezoid A: slope  -2.00  (pieces not periodic → Euler–Maclaurin h^2 term returns)
