@@ -63,6 +63,17 @@ for key in ("L", "A"):
 
 
 # --------------------------------------------------------------------------
+# (b') NACA 0012, no split, Gauss–Legendre over the whole period [0, 2 pi]
+# --------------------------------------------------------------------------
+print("\n(b') NACA 0012, no split, Gauss–Legendre over [0, 2 pi]")
+foil_nosplit_gauss = {}
+for key in ("L", "A"):
+    N, err = study(foil, Ns_foil, key, ref_foil, rule="gauss")
+    foil_nosplit_gauss[key] = (N, err)
+    print(f"  {key}: measured slope {fit_slope(N, err, tail=4):6.2f}   (corner at phi = pi inside the interval → algebraic)")
+
+
+# --------------------------------------------------------------------------
 # (c) split at the corner (foil.corners = (0, pi): nose and trailing edge)
 # --------------------------------------------------------------------------
 print("\n(c) NACA 0012 split at the corners", foil.corners)
@@ -89,7 +100,7 @@ a = ax[0]
 N, err = ell_res["L"]
 plot_semilogy(a, N, err, "ellipse perimeter", rate=fit_rate(N, err), fmt="o-")
 
-for key, label in (("L", "NACA 0012 perimeter"), ("A", "NACA 0012 area")):
+for key, label in (("L", "no split, NACA 0012 perimeter"), ("A", "no split, NACA 0012 area")):
     N, err = foil_per[key]
     keep = N <= 128
     plot_semilogy(a, N[keep], err[keep], label, fmt="s--")
@@ -99,10 +110,13 @@ a.set_ylim(bottom=1e-17)
 a = ax[1]
 for key, label in (("L", "perimeter"), ("A", "area")):
     N, err = foil_per[key]
-    plot_loglog(a, N, err, f"NACA 0012 {label}", slope=fit_slope(N, err, tail=4), fmt="o-", ms=4)
+    plot_loglog(a, N, err, f"no split, NACA 0012 {label}", slope=fit_slope(N, err, tail=4), fmt="o-", ms=4)
+for key, label in (("L", "perimeter"), ("A", "area")):
+    N, err = foil_nosplit_gauss[key]
+    plot_loglog(a, N, err, f"no split, Gauss, {label}", slope=fit_slope(N, err, tail=4), fmt="s--", ms=4)
 N, err = foil_per["L"]
 reference_slope(a, N, err[0], -2)
-style_axes(a, X_N, Y_E, "(b) NACA 0012, periodic trapezoid: algebraic")
+style_axes(a, X_N, Y_E, "(b) NACA 0012, no split (trapezoid vs Gauss): algebraic")
 
 a = ax[2]
 for (rule, key), (N, err) in foil_split.items():
