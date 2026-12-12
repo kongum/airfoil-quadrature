@@ -1,6 +1,6 @@
 """Convergence-study helpers shared by the analysis/ scripts (E8–E19).
 
-  1. counted, convergence_study        : run a rule, count f evaluations, collect errors
+  1. Counter, counted, convergence_study : run a rule, count f evaluations, collect errors
   2. fit_slope, fit_rate, first_below  : measured algebraic order / exponential rate / where rounding is hit
   3. plot_loglog, plot_semilogy, reference_slope, style_axes, savefig : figures
 
