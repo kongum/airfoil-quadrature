@@ -12,7 +12,6 @@ tests/       naca 모듈 검증 스크립트 (verify_*.py)
 analysis/    실험 스크립트 E08–E14
 figures/     실험이 만드는 그림(PDF)과 표(TeX)
 output/      run_all.py가 저장하는 각 스크립트의 출력(txt)
-legacy/      이전 버전 스크립트 (E4–E6), 현재 코드에서는 쓰지 않음
 run_all.py   tests/와 analysis/의 스크립트를 모두 실행
 ```
 
