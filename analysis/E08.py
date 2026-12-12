@@ -90,6 +90,7 @@ for ax, (title, subst, gauss_ns, predicted) in zip(axes[:2], cases):
 # (c) Romberg in x: where the extrapolation goes wrong
 # --------------------------------------------------------------------------
 _, R = romberg(lambda x: yu(x) - yl(x), 0, 1, 10, return_table=True)
+## romberg called directly: the whole tableau R is needed below; geometry.integrate(rule="romberg") returns only the value
 E = np.abs(R[1:, 1:] - exact)
 rows = E.shape[0]
 N_rows = 2 ** np.arange(rows) + 1

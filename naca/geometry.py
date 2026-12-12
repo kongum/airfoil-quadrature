@@ -177,6 +177,8 @@ def perimeter_spline(X, Y, bc="not-a-knot", n_gauss=5):  # X, Y (array-like), bc
     curve may turn back (the nose) and need not be a graph y(x). X(t), Y(t) are interpolated by
     CubicSpline; their derivatives are analytic, and  L = ∫ sqrt(X'(t)^2 + Y'(t)^2) dt  is
     integrated piece by piece with n_gauss-point Gauss–Legendre (the integrand is smooth on each piece).
+    integrate(rule="gauss") covers one interval only; the pieces have different lengths, so the
+    nodes from gauss_nodes are mapped to every piece at once instead of calling integrate per piece.
     For a closed outline, call it once per surface and add.
     """
     X, Y = np.asarray(X, dtype=float), np.asarray(Y, dtype=float)
