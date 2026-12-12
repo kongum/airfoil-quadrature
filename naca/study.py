@@ -11,8 +11,6 @@ from pathlib import Path
 
 import numpy as np
 
-from .quadrature import Counter
-
 ROUNDING = 1e-14
 ## ROUNDING : 이보다 작은 오차는 반올림 수준으로 보고 기울기 계산에서 제외
 
@@ -27,6 +25,27 @@ FIGURES = Path(__file__).resolve().parents[1] / "figures"
 # --------------------------------------------------------------------------
 # 1. Convergence study
 # --------------------------------------------------------------------------
+class Counter:
+    """Callable wrapper that counts how many points f has been evaluated at."""
+    # wraps a function f and counts at how many points f was evaluated.
+    # a Counter object can be called like a function (__call__), so it can replace f directly.
+    # e.g. fc = Counter(np.exp); trapezoid(fc, 0, 1, 100); fc.n -> 101
+
+    def __init__(self, f):  # f (callable) -> None
+        self.f = f
+        self.n = 0
+
+    def __call__(self, x):  # x (float or ndarray) -> same as f(x)
+        # runs when called as fc(x): evaluates f(x) and increases n by the number of elements of x.
+        y = self.f(x)
+        self.n += np.size(x)
+        # np.size(x) : 1 for a scalar, number of elements for an array -> correct count for vectorised calls
+        return y
+
+    def reset(self):  # none -> None
+        self.n = 0
+
+
 def counted(rule, f, *args, **kw):  # rule (callable), f (callable), *args, **kw -> tuple (float, int)
     """Run rule(Counter(f), *args, **kw); return (value, number of f evaluations)."""
     ## 예: counted(simpson, np.exp, 0, 1, 10) -> (1.71828..., 11)

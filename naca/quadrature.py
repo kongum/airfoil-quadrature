@@ -3,27 +3,6 @@ import numpy as np
 # --------------------------------------------------------------------------
 # Infrastructure
 # --------------------------------------------------------------------------
-class Counter:
-    """Callable wrapper that counts how many points f has been evaluated at."""
-    # wraps a function f and counts at how many points f was evaluated.
-    # a Counter object can be called like a function (__call__), so it can replace f directly.
-    # e.g. fc = Counter(np.exp); trapezoid(fc, 0, 1, 100); fc.n -> 101
-
-    def __init__(self, f):  # f (callable) -> None
-        self.f = f
-        self.n = 0
-
-    def __call__(self, x):  # x (float or ndarray) -> same as f(x)
-        # runs when called as fc(x): evaluates f(x) and increases n by the number of elements of x.
-        y = self.f(x)
-        self.n += np.size(x)
-        # np.size(x) : 1 for a scalar, number of elements for an array -> correct count for vectorised calls
-        return y
-
-    def reset(self):  # none -> None
-        self.n = 0
-
-
 def _eval(f, x):  # f (callable), x (float or ndarray) -> ndarray (float)
     """Evaluate f on an array in one call; f must be a numpy expression (or a constant)."""
     # note : f must be a numpy expression (np.sin, not math.sin). Three cases by the result shape.

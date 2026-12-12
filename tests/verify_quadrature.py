@@ -8,7 +8,8 @@
 
 import numpy as np
 from naca.quadrature import (trapezoid, simpson, romberg, adaptive_simpson, gauss_legendre,
-                             trapezoid_data, simpson_data, gauss_nodes, Counter)
+                             trapezoid_data, simpson_data, gauss_nodes)
+from naca.study import Counter
 from naca.spline import spline_quadrature
 ## 스플라인 적분 (아직 미구현 → "not implemented"로 표시됨)
 
